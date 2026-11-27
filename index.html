@@ -15,10 +15,28 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<script>try{if(sessionStorage.getItem('eoud-intro-v1'))document.documentElement.classList.add('no-intro');}catch(e){}</script>
 <link rel="preload" href="assets/pano/plaza-thumb.webp" as="image" type="image/webp">
 </head>
 <body>
 <div id="app">
+  <div id="intro" role="status" aria-live="polite" aria-label="Loading Echoes of Union Depot">
+    <div class="intro-box">
+      <svg class="intro-logo" viewBox="0 0 96 96" aria-hidden="true">
+        <path class="draw" pathLength="1" d="M8 84h80"/>
+        <path class="draw" pathLength="1" d="M14 84V54h46v30M10 54h54"/>
+        <path class="draw" pathLength="1" d="M60 84V30h16v54M57 30h22M68 8l-9 16h18z"/>
+        <path class="draw" pathLength="1" d="M21 76v-8a3 3 0 0 1 6 0v8M33 76v-8a3 3 0 0 1 6 0v8M45 76v-8a3 3 0 0 1 6 0v8M65 50v-6a3 3 0 0 1 6 0v6"/>
+        <circle class="glow" cx="68" cy="38" r="9"/><circle class="lamp" cx="68" cy="38" r="3"/>
+      </svg>
+      <p class="intro-title">Echoes of <span>Union Depot</span></p>
+      <p class="intro-sub">El Paso · 1906 · eCAADe RIS 2023</p>
+      <div class="intro-bar" aria-hidden="true"><i id="intro-bar"></i></div>
+      <div class="intro-meta" aria-hidden="true"><span id="intro-step">Unlocking the waiting room…</span><span id="intro-pct">0%</span></div>
+      <div class="intro-fact" id="intro-fact"></div>
+      <button class="intro-skip" id="intro-skip" type="button">Skip intro</button>
+    </div>
+  </div>
   <canvas id="pano" aria-label="360 degree view. Drag or use arrow keys to look around." role="img"></canvas>
   <div id="grain" aria-hidden="true"></div>
   <div id="hotspots"></div>
@@ -83,6 +101,7 @@
       <li><b>Lanterns:</b> a wrong answer costs one. Freeing an echo restores one.</li>
       <li><b>Keys:</b> J journal · M map · H help · Esc close.</li>
     </ul>
+    <div class="actions"><button class="btn" id="btn-tour">Replay the guided tour</button></div>
   </section>
 
   <section id="title-screen" class="screen">
@@ -125,6 +144,17 @@
     <p>Visit the real depot at 700 W. San Francisco Ave., El Paso, Texas.</p>
   </section>
 
+  <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text" hidden>
+    <div id="tour-spot" aria-hidden="true"></div>
+    <section class="tour-card">
+      <div class="tour-head"><span id="tour-progress" class="kicker"></span><button id="tour-close" class="icon-btn close" aria-label="Skip the tour"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+      <div id="tour-dots" aria-hidden="true"></div>
+      <div class="tour-actions"><button class="btn ghost" id="tour-skip">Skip tour</button><span><button class="btn ghost" id="tour-back">Back</button><button class="btn primary" id="tour-next">Next</button></span></div>
+      <span class="sr-only" id="tour-live" role="status" aria-live="polite"></span>
+    </section>
+  </div>
   <div id="fade" aria-hidden="true"></div>
   <div id="loading" hidden><div class="spinner"></div><span>Loading…</span></div>
   <noscript><p class="noscript">This game needs JavaScript and WebGL.</p></noscript>

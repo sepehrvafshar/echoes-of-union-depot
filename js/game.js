@@ -1,6 +1,8 @@
 import { PanoViewer } from './viewer.js';
 import { Sound } from './audio.js';
 import { SCENES, MAP, ARTIFACTS, SPIRITS, STORY, SCORE, TRAIN_SECONDS, MAX_LANTERNS } from './data.js';
+import { runIntro } from './intro.js';
+import { runTour } from './tour.js';
 
 const $ = (s) => document.querySelector(s);
 const SAVE_KEY = 'eoud-save-v1';
@@ -402,7 +404,7 @@ function startTrain() {
   tickTrain();
   clearInterval(trainTimer);
   trainTimer = setInterval(() => {
-    if (anyModal() || document.hidden) return;
+    if (anyModal() || tourOpen() || document.hidden) return;
     S.trainLeft -= 1;
     tickTrain();
     if (S.trainLeft <= 10 && S.trainLeft > 0) sound.tick();
@@ -557,6 +559,7 @@ function openMap() {
 $('#btn-journal').addEventListener('click', () => { sound.click(); openJournal(); });
 $('#btn-map').addEventListener('click', () => { sound.click(); openMap(); });
 $('#btn-help').addEventListener('click', () => { sound.click(); openModal('#help'); });
+$('#btn-tour').addEventListener('click', () => { closeModal('#help'); startTour(); });
 $('#btn-about').addEventListener('click', (e) => { e.preventDefault(); openModal('#about'); });
 const syncSoundBtn = () => { $('#btn-sound').setAttribute('aria-pressed', String(sound.muted)); $('#btn-sound').setAttribute('aria-label', sound.muted ? 'Unmute sound' : 'Mute sound'); };
 $('#btn-sound').addEventListener('click', () => { sound.setMuted(!sound.muted); syncSoundBtn(); });
@@ -575,13 +578,49 @@ document.addEventListener('keydown', (e) => {
     for (const m of ['#card', '#journal', '#map', '#help', '#about']) if (!$(m).hidden) { closeModal(m); return; }
   }
   if (e.target.closest('input, textarea')) return;
-  if (!$('#title-screen').hidden || !$('#end-screen').hidden || anyModal()) return;
+  if (!$('#title-screen').hidden || !$('#end-screen').hidden || anyModal() || tourOpen()) return;
   const k = e.key.toLowerCase();
   if (k === 'j') openJournal();
   if (k === 'm') openMap();
   if (k === 'h' || k === '?') openModal('#help');
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && $('#title-screen').hidden) save(); });
+
+// ---------------------------------------------------------------- guided tour
+const TOUR_KEY = 'eoud-tour-v1';
+const tourSeen = () => { try { return localStorage.getItem(TOUR_KEY) === '1'; } catch { return true; } };
+const tourOpen = () => !$('#tour').hidden;
+// The visible hotspot of a kind in the current scene (closest to where the camera already looks).
+function spotOf(kind, extra = '') {
+  const list = hotspots.filter((h) => h.el.matches(`.hs-${kind}${extra}`));
+  if (!list.length) return null;
+  const cur = viewer.yaw / (2 * Math.PI) + 0.5;
+  const dist = (u) => Math.min(Math.abs(u - cur), 1 - Math.abs(u - cur));
+  return list.sort((a, b) => dist(a.u) - dist(b.u))[0];
+}
+function startTour() {
+  if (tourOpen()) return Promise.resolve();
+  const look = (h) => (h ? viewer.lookAt(h.u, { duration: 700, pitch: 0 }) : Promise.resolve());
+  const link = spotOf('link'), info = spotOf('info'), ghost = spotOf('spirit', '.master') || spotOf('spirit');
+  const steps = [
+    { title: 'Look around', hand: true,
+      text: 'Drag or swipe to turn your head. On a keyboard, use the <b>arrow keys</b>. Scroll or pinch to zoom.',
+      before: () => viewer.lookAt((viewer.yaw / (2 * Math.PI) + 0.5 + 0.06) % 1, { duration: 1400 }) },
+    { title: 'Walk through the depot', round: true, target: () => link && link.el, before: () => look(link),
+      text: 'White arrows take you to the next spot. Twelve places, inside and out, all photographed at the real station.' },
+    { title: 'Read the archive', round: true, target: () => info && info.el, before: () => look(info),
+      text: 'Brass <b>i</b> markers open archive cards about the station’s history. They hold the answers the spirits will ask for.' },
+    { title: 'Echoes and glints', target: () => ghost && ghost.el, before: () => look(ghost),
+      text: 'Glowing figures are <b>echoes</b>: click to talk. Each lost something. Watch for a small <b>glint</b>, often near the floor, and bring it back.' },
+    { title: 'Score, lanterns, echoes', target: () => $('.hud-left'),
+      text: 'A wrong answer costs a <b>lantern</b>; freeing an echo gives one back. Your score decides how much of the depot is restored.' },
+    { title: 'Journal and map', target: () => $('.hud-right'),
+      text: 'The <b>journal</b> keeps your leads and every card you have read. The <b>map</b> takes you back to places you have visited. Help is here too.' },
+    { title: 'All aboard', finish: S.phase === 'intro' ? 'Meet the Stationmaster' : 'Back to the game',
+      text: 'About 15 minutes, saved as you go. You can replay this tour from Help at any time.' },
+  ];
+  return runTour(steps, { onClose: () => { try { localStorage.setItem(TOUR_KEY, '1'); } catch {} } });
+}
 
 // ---------------------------------------------------------------- start
 async function begin(resume) {
@@ -596,6 +635,7 @@ async function begin(resume) {
   updateSceneLabel();
   if (S.phase === 'intro') {
     await wait(reducedMotion ? 0 : 500);
+    if (!tourSeen()) await startTour();
     talkMaster();
   } else if (S.phase === 'train') {
     startTrain();
@@ -613,12 +653,14 @@ $('#btn-continue').addEventListener('click', () => begin(true));
 syncSoundBtn();
 
 (async function boot() {
-  if (DEBUG) Object.assign(window, { viewer, S: () => S, go, SCENES, pickUp, talkSpirit, talkMaster, endGame, sound });
+  if (DEBUG) Object.assign(window, { viewer, S: () => S, go, SCENES, pickUp, talkSpirit, talkMaster, endGame, sound, startTour });
   const saved = load();
   if (saved && saved.phase !== 'done') { S = saved; $('#btn-continue').hidden = false; $('#btn-start').textContent = 'New game'; }
-  // Title backdrop: the plaza panorama slowly turning.
+  // Loading screen while the title backdrop (the plaza panorama) downloads.
+  const first = fetchBlob(panoUrl('plaza', '4k'));
+  runIntro(first).then(() => $('#btn-continue').hidden ? $('#btn-start').focus() : $('#btn-continue').focus());
   try {
-    const img = await decode(await fetchBlob(panoUrl('plaza', '4k')));
+    const img = await decode(await first);
     if ($('#title-screen').hidden) return;
     viewer.setImage(img, { yaw: SCENES.plaza.yaw });
   } catch {}

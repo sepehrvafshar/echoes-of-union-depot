@@ -13,7 +13,7 @@ A 360° detective game set in El Paso’s Union Passenger Station (Daniel H. Bur
 - **Lanterns**: wrong answers cost one, and freeing an echo restores one.
 - **Restoration**: your score decides how much of the depot’s memory is restored at the end.
 
-Progress is saved in the browser. The game also works with the keyboard alone (arrows to look, Tab to reach markers, J journal, M map, H help) and honors reduced-motion settings.
+A short loading screen (once per session) shares facts about the station, and a guided tour walks new players through the controls (replay it from Help). Progress is saved in the browser. The game also works with the keyboard alone (arrows to look, Tab to reach markers, J journal, M map, H help) and honors reduced-motion settings.
 
 ## About the project
 
@@ -44,6 +44,8 @@ js/viewer.js        cylindrical panorama renderer (WebGL2, WebGL1 fallback)
 js/game.js          game logic, UI, save/load
 js/data.js          scenes, hotspots, spirits, archive cards
 js/audio.js         synthesized sound effects
+js/intro.js         loading screen with station facts
+js/tour.js          guided tour with spotlight
 js/music.js         generative background music (F-major waltz, reverb, time-slip filter)
 assets/pano/        <scene>-8k / -4k / -thumb.webp panoramas
 scripts/            build_panos.py (source JPG → WebP), package-itch.sh
