@@ -37,7 +37,7 @@ try {
   throw err;
 }
 const hiRes = viewer.maxTex >= 8192 && (screen.width * (devicePixelRatio || 1)) >= 1400 && !(navigator.deviceMemory && navigator.deviceMemory < 4);
-const QUALITY = params.get('q') || (hiRes ? '8k' : '4k');
+let QUALITY = params.get('q') || (hiRes ? '8k' : '4k');
 const blobCache = new Map();
 const fetchBlob = (url) => {
   if (!blobCache.has(url)) blobCache.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }));
@@ -53,6 +53,14 @@ async function decode(blob) {
   return img;
 }
 const panoUrl = (id, q) => `assets/pano/${id}-${q}.webp`;
+// Full-size panorama; builds without 8k files (the itch.io zip) fall back to 4k.
+function fetchFull(id) {
+  return fetchBlob(panoUrl(id, QUALITY)).catch((err) => {
+    if (QUALITY === '4k') throw err;
+    QUALITY = '4k';
+    return fetchBlob(panoUrl(id, '4k'));
+  });
+}
 
 let loadToken = 0;
 async function showScene(id, { yaw } = {}) {
@@ -65,13 +73,13 @@ async function showScene(id, { yaw } = {}) {
   viewer.setImage(thumb, { yaw: yaw ?? sc.yaw });
   if (thumb.close) thumb.close();
   buildHotspots(id);
-  fetchBlob(panoUrl(id, QUALITY)).then(decode).then((img) => {
+  fetchFull(id).then(decode).then((img) => {
     if (token !== loadToken) { if (img.close) img.close(); return; }
     viewer.setImage(img, { keepView: true });
     if (img.close) img.close();
     $('#loading').hidden = true;
     // Warm neighbors so walking feels instant.
-    for (const l of sc.links) { fetchBlob(panoUrl(l.to, 'thumb')); fetchBlob(panoUrl(l.to, QUALITY)); }
+    for (const l of sc.links) { fetchBlob(panoUrl(l.to, 'thumb')).catch(() => {}); fetchFull(l.to).catch(() => {}); }
   }).catch(() => { $('#loading').hidden = true; });
 }
 
