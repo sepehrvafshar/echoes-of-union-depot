@@ -1,0 +1,14 @@
+{
+  // Static-assets-only Worker (no server code). Deploy: npx wrangler deploy
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "echoes-of-union-depot",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "uniondepot.sepafshar.com", "custom_domain": true }
+  ]
+}

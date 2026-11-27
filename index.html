@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Echoes of Union Depot</title>
+<meta name="description" content="A 360° detective game set in El Paso’s historic Union Depot (1906). Free six trapped spirits by uncovering the station’s history.">
+<meta name="theme-color" content="#16110e">
+<meta property="og:title" content="Echoes of Union Depot">
+<meta property="og:description" content="A 360° detective game set in El Paso’s historic Union Depot. Free six trapped spirits by uncovering the station’s history.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://uniondepot.sepafshar.com/assets/og.jpg">
+<meta property="og:url" content="https://uniondepot.sepafshar.com/">
+<link rel="canonical" href="https://uniondepot.sepafshar.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="assets/pano/plaza-thumb.webp" as="image" type="image/webp">
+</head>
+<body>
+<div id="app">
+  <canvas id="pano" aria-label="360 degree view. Drag or use arrow keys to look around." role="img"></canvas>
+  <div id="grain" aria-hidden="true"></div>
+  <div id="hotspots"></div>
+
+  <header id="hud" hidden>
+    <div class="hud-left">
+      <div class="stat" title="Score"><span class="stat-label">Score</span><span id="score">0</span></div>
+      <div class="stat" title="Lanterns"><span class="stat-label">Lanterns</span><span id="lanterns" aria-live="polite"></span></div>
+      <div class="stat" title="Echoes freed"><span class="stat-label">Echoes</span><span id="freed">0/6</span></div>
+    </div>
+    <div id="timer" hidden role="timer" aria-live="off"><span class="stat-label">Train leaves in</span><span id="timer-val">1:30</span></div>
+    <nav class="hud-right" aria-label="Game menu">
+      <button class="icon-btn" id="btn-journal" title="Journal (J)" aria-label="Open journal"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Zm3 15h9M9 7h6M9 11h6"/></svg></button>
+      <button class="icon-btn" id="btn-map" title="Map (M)" aria-label="Open map"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg></button>
+      <button class="icon-btn" id="btn-sound" title="Sound" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="snd-on" d="M4 9h4l5-4v14l-5-4H4V9Zm12 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="snd-off" d="M4 9h4l5-4v14l-5-4H4V9Zm12 1 5 5m0-5-5 5"/></svg></button>
+      <button class="icon-btn" id="btn-full" title="Fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="icon-btn" id="btn-help" title="How to play (H)" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
+    </nav>
+  </header>
+
+  <div id="scene-label" hidden><span id="scene-title"></span><span id="scene-caption"></span></div>
+  <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Dialogue with spirits / Stationmaster -->
+  <section id="dialog" class="panel" role="dialog" aria-modal="true" aria-labelledby="dlg-name" hidden>
+    <div class="dlg-head"><span id="dlg-era" class="era"></span><h2 id="dlg-name"></h2></div>
+    <p id="dlg-text"></p>
+    <div id="dlg-actions" class="actions"></div>
+  </section>
+
+  <!-- Archive card / found item -->
+  <section id="card" class="panel ticket" role="dialog" aria-modal="true" aria-labelledby="card-title" hidden>
+    <span id="card-kicker" class="kicker">Archive card</span>
+    <h2 id="card-title"></h2>
+    <p id="card-text"></p>
+    <div class="actions"><button class="btn primary" id="card-close">Continue</button></div>
+  </section>
+
+  <section id="journal" class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="journal-h" hidden>
+    <div class="sheet-head"><h2 id="journal-h">Detective’s Journal</h2><button class="icon-btn close" data-close aria-label="Close journal"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="restore-meter"><span>Depot memory restored</span><div class="bar"><i id="restore-bar"></i></div><b id="restore-pct">0%</b></div>
+    <h3>Echoes</h3><ul id="j-spirits" class="j-list"></ul>
+    <h3>Satchel</h3><ul id="j-items" class="j-list"></ul>
+    <h3>Archive cards <small id="j-cards-count"></small></h3><ul id="j-cards" class="j-list cards"></ul>
+    <div class="actions"><button class="btn ghost" id="btn-finish">End the journey now</button><button class="btn ghost" id="btn-restart">Start over</button></div>
+  </section>
+
+  <section id="map" class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="map-h" hidden>
+    <div class="sheet-head"><h2 id="map-h">Station Map</h2><button class="icon-btn close" data-close aria-label="Close map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="hint">Schematic, not to scale. Tap a place you’ve visited to travel there.</p>
+    <svg id="map-svg" viewBox="0 0 100 100" role="group" aria-label="Station map"></svg>
+  </section>
+
+  <section id="help" class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="help-h" hidden>
+    <div class="sheet-head"><h2 id="help-h">How to play</h2><button class="icon-btn close" data-close aria-label="Close help"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <ul class="help-list">
+      <li><b>Look around:</b> drag, swipe, or use the arrow keys. Scroll or pinch to zoom.</li>
+      <li><span class="legend link"></span><b>Walk</b> to another part of the depot.</li>
+      <li><span class="legend info">i</span><b>Archive cards</b> hold the station’s history, and the answers you’ll need.</li>
+      <li><span class="legend spirit"></span><b>Echoes</b> are spirits who lost something here. Talk to them.</li>
+      <li><span class="legend glint"></span><b>Glints</b> are hidden objects. Look closely, especially near the floor.</li>
+      <li><b>Lanterns:</b> a wrong answer costs one. Freeing an echo restores one.</li>
+      <li><b>Keys:</b> J journal · M map · H help · Esc close.</li>
+    </ul>
+  </section>
+
+  <section id="title-screen" class="screen">
+    <div class="title-card">
+      <p class="kicker">El Paso, Texas · Est. 1906</p>
+      <h1>Echoes of<br><span>Union Depot</span></h1>
+      <p class="lede">A time-traveling detective. A station that won’t let go. Six spirits waiting to be remembered.</p>
+      <div class="actions center">
+        <button class="btn primary big" id="btn-start">Begin</button>
+        <button class="btn ghost big" id="btn-continue" hidden>Continue</button>
+      </div>
+      <p class="small">Best with sound · Drag to look around · About 15 minutes</p>
+    </div>
+    <footer class="credits">A research game by Sepehr Vaez Afshar, Sarvin Eshaghi &amp; Mahyar Hadighi · Texas Tech University · <a href="https://www.researchgate.net/publication/376397157_Echoes_of_Union_Depot_A_virtual_reality_educational_game_for_historic_preservation_and_public_awareness" target="_blank" rel="noopener">Read the paper</a> · <a href="#" id="btn-about">About</a></footer>
+  </section>
+
+  <section id="end-screen" class="screen" hidden>
+    <div class="end-card">
+      <p class="kicker" id="end-kicker">Journey complete</p>
+      <h1 id="end-title">The depot remembers</h1>
+      <svg id="depot" viewBox="0 0 400 220" aria-hidden="true"></svg>
+      <div class="end-stats">
+        <div><b id="end-pct">0%</b><span>restored</span></div>
+        <div><b id="end-score">0</b><span>score</span></div>
+        <div><b id="end-freed">0/6</b><span>echoes freed</span></div>
+        <div><b id="end-cards">0</b><span>archive cards</span></div>
+      </div>
+      <p id="end-text" class="lede"></p>
+      <div class="actions center">
+        <button class="btn primary" id="btn-again">Play again</button>
+        <a class="btn ghost" href="https://www.researchgate.net/publication/376397157_Echoes_of_Union_Depot_A_virtual_reality_educational_game_for_historic_preservation_and_public_awareness" target="_blank" rel="noopener">Read the research</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="about-h" hidden>
+    <div class="sheet-head"><h2 id="about-h">About</h2><button class="icon-btn close" data-close aria-label="Close about"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p><i>Echoes of Union Depot</i> is an educational game about El Paso’s Union Passenger Station (1906), listed on the National Register of Historic Places since 1975. It was first presented at eCAADe RIS 2023 (Tallinn) by Sepehr Vaez Afshar, Sarvin Eshaghi and Mahyar Hadighi, Texas Tech University, and rebuilt for the web in 2026.</p>
+    <p>Panoramas were captured on site with a smartphone. Historical content is drawn from the <i>El Paso Union Passenger Station</i> brochure (El Paso Community Foundation, Harvey Girls of El Paso and TTU College of Architecture – El Paso, 2021) and the 1975 National Register nomination. The spirits are fictional composite characters.</p>
+    <p>Visit the real depot at 700 W. San Francisco Ave., El Paso, Texas.</p>
+  </section>
+
+  <div id="fade" aria-hidden="true"></div>
+  <div id="loading" hidden><div class="spinner"></div><span>Loading…</span></div>
+  <noscript><p class="noscript">This game needs JavaScript and WebGL.</p></noscript>
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

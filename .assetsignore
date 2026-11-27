@@ -1,0 +1,13 @@
+.git
+.gitignore
+.assetsignore
+.DS_Store
+.wrangler
+node_modules
+dist
+scripts
+wrangler.jsonc
+README.md
+LICENSE
+LICENSE-CONTENT.md
+assets/pano/meta.json
