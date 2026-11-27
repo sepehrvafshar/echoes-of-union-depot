@@ -1,4 +1,5 @@
 // Tiny Web Audio synth: every sound is generated, so there are no audio files to license.
+import { Music } from './music.js';
 
 export class Sound {
   constructor() {
@@ -71,21 +72,19 @@ export class Sound {
 
   tick() { this._tone(1400, { dur: 0.03, type: 'square', vol: 0.03 }); }
 
-  startAmbient() {
-    // A soft, filtered noise bed that reads as a big indoor room / distant city.
-    if (!this.ctx || this.ambient) return;
-    const c = this.ctx;
-    const len = c.sampleRate * 4;
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const d = buf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
-    const src = c.createBufferSource();
-    src.buffer = buf; src.loop = true;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
-    const g = c.createGain(); g.gain.value = 0.05;
-    src.connect(lp).connect(g).connect(this.master);
-    src.start();
-    this.ambient = { src, g };
+  startMusic() {
+    if (!this.ctx) return;
+    if (!this.music) this.music = new Music(this.ctx, this.master);
+    this.music.start(2.6);   // about -30 dBFS RMS: audible, but under the sound effects
+    // Save battery and CPU when the tab is hidden.
+    if (!this._vis) {
+      this._vis = true;
+      document.addEventListener('visibilitychange', () => {
+        if (!this.ctx) return;
+        if (document.hidden) this.ctx.suspend(); else this.ctx.resume();
+      });
+    }
   }
+
+  timeslip(on) { if (this.music) this.music.setTimeslip(on); }
 }

@@ -262,6 +262,7 @@ function endTalk() {
   timeSlip(false);
 }
 function timeSlip(on) {
+  sound.timeslip(on);
   viewer.sepiaTarget = on ? 0.85 : 0;
   document.body.classList.toggle('timeslip', on);
 }
@@ -585,7 +586,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 // ---------------------------------------------------------------- start
 async function begin(resume) {
   sound.unlock();
-  sound.startAmbient();
+  sound.startMusic();
   if (!resume) { S = freshState(); save(); }
   $('#title-screen').hidden = true;
   $('#hud').hidden = false;
@@ -612,7 +613,7 @@ $('#btn-continue').addEventListener('click', () => begin(true));
 syncSoundBtn();
 
 (async function boot() {
-  if (DEBUG) Object.assign(window, { viewer, S: () => S, go, SCENES, pickUp, talkSpirit, talkMaster, endGame });
+  if (DEBUG) Object.assign(window, { viewer, S: () => S, go, SCENES, pickUp, talkSpirit, talkMaster, endGame, sound });
   const saved = load();
   if (saved && saved.phase !== 'done') { S = saved; $('#btn-continue').hidden = false; $('#btn-start').textContent = 'New game'; }
   // Title backdrop: the plaza panorama slowly turning.

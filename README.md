@@ -21,7 +21,7 @@ First presented at eCAADe RIS 2023 (Tallinn):
 
 Vaez Afshar, S., Eshaghi, S., & Hadighi, M. (2023). *Echoes of Union Depot: A virtual reality educational game for historic preservation and public awareness.* [ResearchGate](https://www.researchgate.net/publication/376397157_Echoes_of_Union_Depot_A_virtual_reality_educational_game_for_historic_preservation_and_public_awareness)
 
-The 2023 version was built in 3DVista Virtual Tour Pro. This web edition (2026) is a dependency-free rebuild: a small WebGL viewer for the smartphone panoramas, plain ES modules, and synthesized Web Audio. It has no frameworks, no build step, no tracking, and no third-party requests.
+The 2023 version was built in 3DVista Virtual Tour Pro. This web edition (2026) is a dependency-free rebuild: a small WebGL viewer for the smartphone panoramas, plain ES modules, and synthesized Web Audio: sound effects and a calm generative parlor waltz (piano, music box and strings) that turns gramophone-muffled when a spirit speaks. It has no frameworks, no build step, no tracking, and no third-party requests.
 
 Historical content comes from the *El Paso Union Passenger Station* brochure (El Paso Community Foundation, Harvey Girls of El Paso, and Texas Tech University College of Architecture – El Paso, 2021) and the 1975 National Register nomination. The spirits are fictional composite characters.
 
@@ -44,6 +44,7 @@ js/viewer.js        cylindrical panorama renderer (WebGL2, WebGL1 fallback)
 js/game.js          game logic, UI, save/load
 js/data.js          scenes, hotspots, spirits, archive cards
 js/audio.js         synthesized sound effects
+js/music.js         generative background music (F-major waltz, reverb, time-slip filter)
 assets/pano/        <scene>-8k / -4k / -thumb.webp panoramas
 scripts/            build_panos.py (source JPG → WebP), package-itch.sh
 ```
