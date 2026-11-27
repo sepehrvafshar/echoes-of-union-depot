@@ -2,7 +2,7 @@
 
 A 360° detective game set in El Paso’s Union Passenger Station (Daniel H. Burnham & Company, 1906), listed on the National Register of Historic Places since 1975. You play a time-traveling detective sent by the Stationmaster to free six spirits, each tied to a moment in the depot’s history, from the 1881 arrival of the railroads to Elvis Presley’s 1960 stopover.
 
-**Play:** https://uniondepot.sepafshar.com
+**Play:** https://uniondepot.sepafshar.com · also on [itch.io](https://sepehrvafshar.itch.io/echoes-of-union-depot)
 
 ## How it plays
 
@@ -53,7 +53,7 @@ To regenerate the panoramas from the original photos: `python3 scripts/build_pan
 ## Deploying
 
 - **Cloudflare**: `npx wrangler deploy` publishes the folder as a static-assets Worker at `uniondepot.sepafshar.com` (see `wrangler.jsonc`; `.assetsignore` keeps repo files out of the upload).
-- **itch.io**: `scripts/package-itch.sh` writes `dist/echoes-of-union-depot-web.zip`. Upload it as an HTML project and tick “This file will be played in the browser”.
+- **itch.io** ([project page](https://sepehrvafshar.itch.io/echoes-of-union-depot)): `scripts/package-itch.sh` writes `dist/echoes-of-union-depot-web.zip` (4k panoramas only, about 6 MB). Upload it as an HTML file with “This file will be played in the browser” ticked, embed size 960×540, mobile friendly, fullscreen button on. A file with the same name replaces the old upload.
 - **Embedding**:
 
 ```html
