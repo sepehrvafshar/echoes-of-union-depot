@@ -233,6 +233,41 @@ body:has(#dialog:not([hidden])) #scene-label { opacity: 0; }
   .hs-link { width: 48px; height: 48px; }
 }
 
+/* Short viewports (landscape phones, small embeds such as itch.io) */
+@media (max-height: 560px) {
+  #hud { padding-top: calc(8px + var(--safe-t)); }
+  .hud-left { padding: 4px 6px; }
+  .stat-label { font-size: 9px; }
+  .stat > span:last-child { font-size: 16px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .hud-right { max-width: none; flex-wrap: nowrap; }
+  #timer { top: calc(8px + var(--safe-t)); padding: 4px 12px; }
+  #timer-val { font-size: 19px; }
+  #toasts { top: calc(56px + var(--safe-t)); }
+  #dialog { bottom: calc(10px + var(--safe-b)); padding: 12px 16px 12px; width: min(94vw, 560px); }
+  #dialog .panel h2, .panel h2 { font-size: 19px; }
+  #dlg-text { margin: 6px 0 10px; min-height: 0; }
+  .panel p { font-size: 14px; line-height: 1.5; }
+  .btn { min-height: 38px; padding: 7px 14px; font-size: 14px; }
+  .actions.stack { gap: 6px; }
+  .ticket { padding: 16px 20px 14px; }
+  .sheet { max-height: 94vh; padding: 14px 18px 16px; }
+  .screen { padding: 12px; place-items: start center; }
+  .screen h1 { font-size: clamp(30px, 9vh, 52px); margin: 6px 0 10px; }
+  .lede { font-size: 15px; margin-bottom: 14px; }
+  .btn.big { min-height: 42px; padding: 8px 24px; font-size: 16px; }
+  .small { display: none; }
+  .credits { position: static; margin-top: 14px; }
+  .title-card { margin-top: auto; }
+  #depot { width: min(70vw, 300px); margin-bottom: 6px; }
+  .end-stats { gap: 14px; margin: 2px 0 8px; }
+  .end-stats b { font-size: 22px; }
+  #scene-title { font-size: 16px; }
+  #scene-caption { display: none; }
+  .hs-spirit { width: 64px; height: 100px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .hs-glint svg { opacity: .8; transform: none; }
