@@ -653,7 +653,7 @@ $('#btn-continue').addEventListener('click', () => begin(true));
 syncSoundBtn();
 
 (async function boot() {
-  if (DEBUG) Object.assign(window, { viewer, S: () => S, go, SCENES, pickUp, talkSpirit, talkMaster, endGame, sound, startTour });
+  if (DEBUG) Object.assign(window, { viewer, S: () => S, go, SCENES, pickUp, talkSpirit, talkMaster, endGame, sound, startTour, buildHotspots, startTrain, showScene, updateSceneLabel, renderHud, openJournal, timeSlip });
   const saved = load();
   if (saved && saved.phase !== 'done') { S = saved; $('#btn-continue').hidden = false; $('#btn-start').textContent = 'New game'; }
   // Loading screen while the title backdrop (the plaza panorama) downloads.
