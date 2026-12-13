@@ -28,6 +28,9 @@ const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } 
 const load = () => { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 ? s : null; } catch { return null; } };
 const spiritState = (id) => S.spirits[id] || 'unmet';
 const freedCount = () => Object.values(S.spirits).filter((x) => x === 'freed').length;
+// Key moments for the play funnel on sepafshar.com/stats (anonymous counts; does nothing if the counter did not load).
+const marked = new Set();
+const mark = (name) => { if (marked.has(name)) return; marked.add(name); try { window.SVA_APP && window.SVA_APP.event(name); } catch {} };
 const restoredPct = () => Math.max(0, Math.min(100, Math.round(S.score / MAX_SCORE * 100)));
 
 // ---------------------------------------------------------------- viewer & textures
@@ -355,7 +358,10 @@ async function talkSpirit(id) {
   setTimeout(() => document.body.classList.remove('flash'), 400);
   buildHotspots(S.scene);
   save();
-  if (freedCount() === Object.keys(SPIRITS).length) startFinaleHint();
+  const nFreed = freedCount(), nAll = Object.keys(SPIRITS).length;
+  if (nFreed >= 1) mark('first spirit freed');
+  if (nFreed >= Math.ceil(nAll / 2)) mark('halfway');
+  if (nFreed === nAll) { mark('all spirits freed'); startFinaleHint(); }
 }
 
 function startFinaleHint() {
@@ -443,6 +449,7 @@ async function finishTrain(made) {
 
 // ---------------------------------------------------------------- game over / end
 async function gameOver() {
+  mark('lanterns out');
   sound.wrong();
   timeSlip(true);
   const { value } = await say({ name: 'The lanterns go dark', kind: 'master', text: STORY.gameOver,
@@ -454,6 +461,7 @@ async function gameOver() {
 }
 
 function endGame(complete) {
+  mark(complete ? 'finished' : 'ended early');
   S.phase = 'done';
   S.endedAt = Date.now();
   save();
@@ -624,6 +632,7 @@ function startTour() {
 
 // ---------------------------------------------------------------- start
 async function begin(resume) {
+  mark(resume ? 'continued' : 'started');
   sound.unlock();
   sound.startMusic();
   if (!resume) { S = freshState(); save(); }
